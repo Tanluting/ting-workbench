@@ -1,0 +1,22 @@
+{
+  "name": "婷 · 温暖工作台",
+  "short_name": "婷工作台",
+  "description": "治愈系个人工作台：每日计划、记账、习惯打卡、语录锦囊",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FFFBF6",
+  "theme_color": "#FF5A5F",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>婷</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- PWA：可“添加到主屏幕”，像 App 一样打开 -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#FF5A5F">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="婷工作台">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+</head>
+<body>
+  <!-- 移动端浮层开关 -->
+  <button class="menu-toggle" id="menuToggle" aria-label="菜单">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+
+  <div class="app">
+    <!-- ===== 左侧可收起导航栏 ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo cute">婷</div>
+        <div class="brand-text">
+          <div class="brand-name">婷</div>
+          <div class="brand-sub">你的温暖小天地</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" data-screen="home">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span>
+          <span class="nav-label">首页</span>
+        </a>
+        <a class="nav-item" data-screen="planner">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l2 2 3-3"/><path d="M5 14l2 2 3-3"/><path d="M12 7h7M12 14h7"/></svg></span>
+          <span class="nav-label">每日计划</span>
+        </a>
+        <a class="nav-item" data-screen="ledger">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.5"/></svg></span>
+          <span class="nav-label">记账本</span>
+        </a>
+        <a class="nav-item" data-screen="habits">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18"/><path d="M8 2v4M16 2v4"/><path d="M9 14l2 2 4-4"/></svg></span>
+          <span class="nav-label">习惯</span>
+        </a>
+        <a class="nav-item" data-screen="jinnang">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8a5 5 0 0 1 10 0c.6.6 1 1.2 1 2 1.6 1.6 2 3.8 2 6.2A7 7 0 0 1 5 16.2c0-2.4.4-4.6 2-6.2.2-.8.6-1.4 1-2Z"/><path d="M9 5c0-1.4 1-2.2 3-2.2S15 3.6 15 5"/></svg></span>
+          <span class="nav-label">语录锦囊</span>
+        </a>
+      </nav>
+      <button class="collapse-btn" id="collapseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        <span class="cb-label">收起</span>
+      </button>
+    </aside>
+
+    <!-- ===== 主内容区 ===== -->
+    <main class="main">
+
+      <!-- 屏幕 1：首页 -->
+      <section class="screen active" id="screen-home">
+        <div class="home-header">
+          <div class="greeting">
+            <div class="hello cute" id="homeHello">嗨，路婷</div>
+            <div class="date" id="homeDate">7月30日 周四</div>
+          </div>
+          <div class="avatar-sm cute" id="homeAvatar" title="个人设置" role="button" tabindex="0">婷</div>
+        </div>
+
+        <div id="homeSections">
+          <!-- 今日完成度 -->
+          <div class="home-sec" data-sec="ring" data-target="planner" draggable="true">
+            <div class="sec-tools"><span class="drag-handle" title="拖动排序">⠿</span><button class="sec-fold" type="button" title="折叠/展开">⌄</button></div>
+            <div class="sec-body">
+              <div class="card ring-card" data-nav>
+                <div class="title-row">
+                  <div class="card-title">今日完成度</div>
+                  <div class="detail" id="homeRingPct">0%</div>
+                </div>
+                <div class="ring-wrap">
+                  <div class="ring">
+                    <svg width="96" height="96" viewBox="0 0 96 96">
+                      <circle cx="48" cy="48" r="40" fill="none" stroke="#F2E6E6" stroke-width="10"/>
+                      <circle id="homeRingFg" cx="48" cy="48" r="40" fill="none" stroke="#FF5A5F" stroke-width="10"
+                        stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" transform="rotate(-90 48 48)"/>
+                    </svg>
+                    <div class="ring-center">
+                      <div class="ring-pct" id="homeRingPct2">0%</div>
+                      <div class="ring-cap">已完成</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="encourage" id="homeEncourage">新的一天，先给自己定个小目标吧 🌱</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中间指标 -->
+          <div class="home-sec" data-sec="stats" data-target="planner" draggable="true">
+            <div class="sec-tools"><span class="drag-handle" title="拖动排序">⠿</span><button class="sec-fold" type="button" title="折叠/展开">⌄</button></div>
+            <div class="sec-body">
+              <div class="card stats-row" data-nav>
+                <div class="stat"><div class="num" style="color:var(--coral)" id="homeTodoDone">0</div><div class="lab">待办 <span id="homeTodoTotal">0</span></div></div>
+                <div class="stat"><div class="num" style="color:var(--purple)" id="homeHabitDone">0</div><div class="lab">今日习惯 <span id="homeHabitTotal">0</span></div></div>
+                <div class="stat"><div class="num" style="color:var(--orange)" id="homeExp">¥0</div><div class="lab">支出</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 本月收支 -->
+          <div class="home-sec" data-sec="month" data-target="ledger" draggable="true">
+            <div class="sec-tools"><span class="drag-handle" title="拖动排序">⠿</span><button class="sec-fold" type="button" title="折叠/展开">⌄</button></div>
+            <div class="sec-body">
+              <div class="card" data-nav>
+                <div class="row-between" style="margin-bottom:14px">
+                  <div class="card-title">本月收支</div>
+                  <div class="muted" id="homeMonthLabel" style="font-size:13px">7月</div>
+                </div>
+                <div class="month-stat">
+                  <div class="col"><div class="mlab">收入</div><div class="mval" id="homeIncome" style="color:var(--green)">¥0</div></div>
+                  <div class="col right"><div class="mlab">支出</div><div class="mval" id="homeExpense" style="color:var(--coral)">¥0</div></div>
+                </div>
+                <div class="bar-track"><div class="bar-fill" id="homeBar" style="width:0%"></div></div>
+                <div class="muted" id="homeBarCap" style="font-size:12px;margin-top:6px">支出占收入 0%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 开心碎碎念（随笔记录区，跳转每日计划；爱心一键收藏到语录锦囊） -->
+          <div class="home-sec" data-sec="happy" data-target="planner" draggable="true">
+            <div class="sec-tools"><span class="drag-handle" title="拖动排序">⠿</span><button class="sec-fold" type="button" title="折叠/展开">⌄</button></div>
+            <div class="sec-body">
+              <div class="card" data-nav>
+                <div class="row-between" style="margin-bottom:12px">
+                  <div class="card-title">开心碎碎念</div>
+                  <svg class="heart-ico" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
+                </div>
+                <div id="homeHappyList"></div>
+                <div class="happy-empty" id="homeHappyEmpty" style="display:none">还没有开心记录，去「每日计划」记一笔吧～</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 今日金句 -->
+          <div class="home-sec" data-sec="quote" data-target="jinnang" draggable="true">
+            <div class="sec-tools"><span class="drag-handle" title="拖动排序">⠿</span><button class="sec-fold" type="button" title="折叠/展开">⌄</button></div>
+            <div class="sec-body">
+              <div class="card quote-card" data-nav>
+                <div class="q-tag">今日金句 <button class="q-shuffle" id="homeQuoteShuffle" type="button" title="换一句" data-no-nav>❦</button></div>
+                <div class="q-text" id="homeQuoteText">把普通的日子，过成自己喜欢的样子。</div>
+                <div class="q-author" id="homeQuoteAuthor"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 屏幕 2：每日计划 -->
+      <section class="screen" id="screen-planner">
+        <div class="plan-header">
+          <div class="pt cute">每日计划</div>
+          <div class="date-nav month-nav">
+            <span class="nav-arrow" id="planPrev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>
+            <button class="date-pill" id="planDayPill" type="button">7月30日</button>
+            <span class="nav-arrow" id="planNext"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>
+          </div>
+        </div>
+
+        <!-- 全局主进度条：仅统计「今日待办」板块，轻量化无边框，百分比置于条内 -->
+        <div class="progress-global">
+          <div class="pg-top">
+            <div class="pg-title"><span class="pg-emoji" id="pgEmoji">🌱</span>进度</div>
+            <div class="pg-meta">已完成 <b id="pgDone">0</b> / 共 <b id="pgTotal">0</b> 项</div>
+          </div>
+          <div class="pg-bar">
+            <div class="pg-fill" id="pgFill"></div>
+            <div class="pg-pct" id="pgPct">0%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px">
+            <div class="card-title">今日待办</div>
+            <button class="add-task-btn" id="addTaskBtn" title="添加待办">＋</button>
+          </div>
+          <div id="taskList"></div>
+        </div>
+
+        <div class="card">
+          <div class="frag-head" style="margin-bottom:4px">
+            <div class="card-title">碎片小事</div>
+            <div class="add-btn" id="addFragBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+          </div>
+          <div id="fragList"></div>
+        </div>
+
+        <div class="card insp-card" id="inspCard">
+          <div class="happy-head" id="inspHead">
+            <div class="e-title" style="margin-bottom:0"><svg class="e-ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a6 6 0 0 0-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0 0 12 2Z"/></svg>灵感小记</div>
+            <div class="happy-tools">
+              <button class="add-task-btn" id="addInspBtn" type="button" title="记一笔灵感">＋</button>
+              <button class="happy-fold-btn" id="inspFoldBtn" type="button" title="收起/展开" aria-label="收起">⌄</button>
+            </div>
+          </div>
+          <div class="happy-body" id="inspBody">
+            <div id="inspList"></div>
+            <div class="happy-empty" id="inspEmpty">还没有灵感记录，点 ＋ 把一闪而过的想法留下来吧～</div>
+          </div>
+        </div>
+
+        <div class="card happy-card" id="happyCard">
+          <div class="happy-head" id="happyHead">
+            <div class="e-title" style="margin-bottom:0"><svg class="e-ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>开心碎碎念</div>
+            <div class="happy-tools">
+              <button class="happy-archive-btn" id="happyArchiveBtn" type="button" title="美好存档">📖 存档</button>
+              <button class="add-task-btn" id="addHappyBtn" type="button" title="记一笔开心">＋</button>
+              <button class="happy-fold-btn" id="happyFoldBtn" type="button" title="收起/展开" aria-label="收起">⌄</button>
+            </div>
+          </div>
+          <div class="happy-body" id="happyBody">
+            <div id="happyList"></div>
+            <div class="happy-empty" id="happyEmpty">还没有开心记录，点 ＋ 记一笔嘴角上扬的小事吧～</div>
+          </div>
+        </div>
+
+        <div class="card worry-card" id="worryCard">
+          <div class="e-title" style="margin-bottom:10px"><svg class="e-ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1.5A3.5 3.5 0 0 1 17 18H7Z"/></svg>小烦恼树洞</div>
+          <div class="worry-area-wrap">
+            <textarea class="worry-area" id="worryArea" placeholder="有什么想吐槽的？写出来会轻松一点～"></textarea>
+          </div>
+          <div class="worry-actions">
+            <button class="history-toggle" id="historyToggle">📜 看翻篇记录</button>
+            <button class="flip-btn" id="flipBtn">翻篇 · 治愈 ↻</button>
+          </div>
+          <div class="worry-history" id="worryHistory" hidden></div>
+        </div>
+
+        <div class="card review-card">
+          <div class="e-title"><svg class="e-ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>今日复盘</div>
+          <textarea class="review-area" id="reviewArea" placeholder="今天最满意的一件事？有点小遗憾？明天想做点啥？和今天的自己聊聊吧～"></textarea>
+        </div>
+      </section>
+
+      <!-- 屏幕 3：记账本 -->
+      <section class="screen" id="screen-ledger">
+        <div class="ledger-header">
+          <div class="lt cute">记账本</div>
+          <div class="date-nav month-nav">
+            <span class="nav-arrow" id="ledgerPrev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>
+            <button class="date-pill" id="ledgerMonthPill" type="button">2026年7月</button>
+            <span class="nav-arrow" id="ledgerNext"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:4px">
+            <div class="card-title">本月收支概览</div>
+            <button class="mini-btn" id="exportBtn" type="button">📤 导出</button>
+          </div>
+          <div class="ov-stat">
+            <div class="ov-col"><div class="ov-lab">收入</div><div class="ov-val" id="ovIncome" style="color:var(--green)">¥0</div></div>
+            <div class="ov-col" style="text-align:right"><div class="ov-lab">支出</div><div class="ov-val" id="ovExpense" style="color:var(--coral)">¥0</div></div>
+          </div>
+          <div class="ov-divider"></div>
+          <div class="ov-balance">
+            <div class="ob-lab">本月结余</div>
+            <div class="ob-val" id="ovBalance">¥0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px">
+            <div class="card-title">今日交易</div>
+            <button class="add-task-btn" id="addTxnBtn" title="添加交易">＋</button>
+          </div>
+          <div class="txn-columns">
+            <div class="txn-col" id="txnColIn">
+              <div class="txn-col-head in">收入</div>
+              <div id="txnIncome"></div>
+            </div>
+            <div class="txn-col" id="txnColOut">
+              <div class="txn-col-head out">支出</div>
+              <div id="txnExpense"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px">
+            <div class="card-title">支出分类占比</div>
+            <button class="mini-btn" id="catMgrBtn" type="button">⚙ 管理</button>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut" id="donut"></div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px">
+            <div class="card-title">收支趋势</div>
+            <div class="seg small" id="periodSeg">
+              <button class="seg-btn active" data-period="month" type="button">月度</button>
+              <button class="seg-btn" data-period="quarter" type="button">季度</button>
+              <button class="seg-btn" data-period="year" type="button">全年</button>
+            </div>
+          </div>
+          <div class="trend" id="trend"></div>
+          <div class="trend-legend">
+            <span class="tl in">收入</span>
+            <span class="tl out">支出</span>
+          </div>
+          <div class="trend-summary" id="trendSummary"></div>
+        </div>
+      </section>
+
+      <!-- 屏幕 4：习惯打卡 -->
+      <section class="screen" id="screen-habits">
+        <div class="plan-header">
+          <div class="pt cute">习惯<br>打卡</div>
+          <div class="habit-head-right">
+            <div class="seg-view-group">
+              <button class="seg-view active" id="habitViewMonth" type="button">月度</button>
+              <button class="seg-view" id="habitViewYear" type="button">年度</button>
+            </div>
+            <div class="date-nav" id="habitDateNav">
+              <span class="nav-arrow" id="habitPrev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>
+              <button class="date-pill" id="habitMonthPill" type="button">2026年7月</button>
+              <span class="nav-arrow" id="habitNext"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>
+            </div>
+            <button class="add-habit-icon" id="habitExportBtn" title="导出备份" aria-label="导出备份">📤</button>
+            <button class="add-habit-icon" id="addHabitBtn" title="添加习惯" aria-label="添加习惯">＋</button>
+          </div>
+        </div>
+
+        <div id="habitList"></div>
+      </section>
+
+      <!-- 屏幕 5：语录锦囊 -->
+      <section class="screen" id="screen-jinnang">
+        <div class="plan-header">
+          <div class="pt cute">语录<br>锦囊</div>
+          <div class="jin-head-right">
+            <button class="add-jin-icon" id="jinExportBtn" title="导出备份" aria-label="导出备份">📤</button>
+            <button class="add-jin-icon" id="addJinBtn" title="新增语录" aria-label="新增语录">＋</button>
+          </div>
+        </div>
+
+        <div class="jin-search-wrap">
+          <input class="jin-search" id="jinSearch" type="text" placeholder="🔍 搜索语录 / 作者 / 标签" autocomplete="off">
+        </div>
+        <div class="jin-cats" id="jinCats"></div>
+
+        <!-- 置顶核心：今日随机语录 -->
+        <div class="card today-card" id="todayCard">
+          <div class="today-label">今日拾句</div>
+          <div class="today-text" id="todayText">正在为你抽取一句…</div>
+          <div class="today-author" id="todayAuthor"></div>
+          <div class="today-actions">
+            <button class="t-btn-2" id="todayFav" type="button">🔖 收藏</button>
+            <button class="t-btn-2" id="todayShuffle" type="button">❦ 换一句</button>
+          </div>
+        </div>
+
+        <div class="row-between" style="margin:16px 2px 8px">
+          <div class="card-title">全部语录 <span class="muted" id="jinCount"></span></div>
+          <div class="view-toggle">
+            <button class="vt-btn active" id="viewList" type="button" title="列表">☰</button>
+            <button class="vt-btn" id="viewGrid" type="button" title="网格">▦</button>
+          </div>
+        </div>
+        <div class="jin-list" id="jinList"></div>
+
+        <!-- 我的珍藏 -->
+        <div class="card collapsible open" id="treasureCard">
+          <div class="coll-head" id="treasureHead">
+            <span>💖 我的珍藏</span>
+            <span class="fold-arrow" id="treasureFold">⌄</span>
+          </div>
+          <div class="coll-body" id="treasureBody"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 小日历选择器（点日期胶囊弹出，可选 年月日 / 年月） -->
+  <div class="cp-backdrop" id="cpBackdrop" hidden></div>
+  <div class="cal-picker" id="calPicker" hidden></div>
+
+  <!-- 计时弹窗 -->
+  <div class="timer-modal" id="timerModal" hidden>
+    <div class="timer-panel">
+      <div class="timer-task" id="timerTaskName">任务</div>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="timer-rec" id="timerRec"></div>
+      <div class="timer-btns">
+        <button class="t-btn start" id="timerStart">开始</button>
+        <button class="t-btn end" id="timerEnd" disabled>结束</button>
+        <button class="t-btn cancel" id="timerCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 夸奖提示 -->
+  <div class="praise-toast" id="praiseToast" hidden></div>
+
+  <!-- 通用弹窗（替代原生 prompt / confirm，避免被预览环境拦截） -->
+  <div class="dialog-backdrop" id="dialogBackdrop" hidden>
+    <div class="dialog" id="dialogBox">
+      <div class="dialog-title" id="dialogTitle"></div>
+      <div class="dialog-msg" id="dialogMsg" hidden></div>
+      <input class="dialog-input" id="dialogInput" type="text" autocomplete="off">
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="dialogCancel" type="button">取消</button>
+        <button class="d-btn ok" id="dialogOk" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加 / 修改交易弹窗 -->
+  <div class="dialog-backdrop" id="txnBackdrop" hidden>
+    <div class="dialog" id="txnDialog">
+      <div class="dialog-title" id="txnTitle">添加交易</div>
+      <div class="txn-form">
+        <div class="tf-row">
+          <span class="tf-lab">类型</span>
+          <div class="seg" id="txnTypeSeg">
+            <button type="button" class="seg-btn active" data-type="out">支出</button>
+            <button type="button" class="seg-btn" data-type="in">收入</button>
+          </div>
+        </div>
+        <div class="tf-row">
+          <span class="tf-lab">名称</span>
+          <input class="dialog-input" id="txnName" type="text" placeholder="例如：午餐" autocomplete="off">
+        </div>
+        <div class="tf-row">
+          <span class="tf-lab">分类</span>
+          <select class="dialog-select" id="txnCat"></select>
+        </div>
+        <div class="tf-row">
+          <span class="tf-lab">金额</span>
+          <input class="dialog-input" id="txnAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="tf-row col">
+          <span class="tf-lab">备注</span>
+          <input class="dialog-input" id="txnNote" type="text" placeholder="例如：午餐哪家店、地铁往返" autocomplete="off">
+        </div>
+      </div>
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="txnCancel" type="button">取消</button>
+        <button class="d-btn ok" id="txnOk" type="button">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分类管理弹窗 -->
+  <div class="dialog-backdrop" id="catBackdrop" hidden>
+    <div class="dialog wide" id="catDialog">
+      <div class="dialog-title">分类管理</div>
+      <div class="cat-mgr">
+        <div class="cat-mgr-sec">
+          <div class="cat-mgr-h">支出分类（可改名 / 删除 / 自定义新增）</div>
+          <div class="cat-mgr-list" id="catExpenseList"></div>
+          <button class="cat-add-btn" id="catAddExpense" type="button">＋ 新增支出分类</button>
+        </div>
+        <div class="cat-mgr-sec">
+          <div class="cat-mgr-h">收入分类（可改名 / 删除 / 自定义新增）</div>
+          <div class="cat-mgr-list" id="catIncomeList"></div>
+          <button class="cat-add-btn" id="catAddIncome" type="button">＋ 新增收入分类</button>
+        </div>
+      </div>
+      <div class="dialog-btns">
+        <button class="d-btn ok" id="catClose" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 账单导出 · 选择范围 -->
+  <div class="dialog-backdrop" id="exportBackdrop" hidden>
+    <div class="dialog">
+      <div class="dialog-title">导出账单备份</div>
+      <div class="export-opts">
+        <button class="export-opt" id="exportMonth" type="button">📅 导出当月（<span id="exportMonthLabel"></span>）</button>
+        <button class="export-opt" id="exportYear" type="button">📆 导出全年（<span id="exportYearLabel"></span>）</button>
+      </div>
+      <p class="export-hint">纯文字记录：优先下载 .txt 文件，若浏览器拦截则自动弹出文字版，可一键复制保存。</p>
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="exportCancel" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 账单导出 · 兜底文字预览（下载受限时） -->
+  <div class="dialog-backdrop" id="exportTextBackdrop" hidden>
+    <div class="dialog wide">
+      <div class="dialog-title" id="exportTextTitle">账单备份文字</div>
+      <p class="export-hint">未能自动下载，请全选下方文字手动复制保存：</p>
+      <textarea class="export-text" id="exportTextArea" readonly></textarea>
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="exportTextClose" type="button">关闭</button>
+        <button class="d-btn ok" id="exportCopyBtn" type="button">复制到剪贴板</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 长按账单 · 快捷操作 -->
+  <div class="dialog-backdrop" id="txnSheetBackdrop" hidden>
+    <div class="action-sheet" id="txnSheet">
+      <div class="sheet-title" id="txnSheetTitle"></div>
+      <button class="sheet-btn" id="sheetCopy" type="button">📋 复制这笔</button>
+      <button class="sheet-btn" id="sheetEdit" type="button">✏️ 修改</button>
+      <button class="sheet-btn danger" id="sheetDel" type="button">🗑 删除</button>
+      <button class="sheet-btn cancel" id="sheetCancel" type="button">取消</button>
+    </div>
+  </div>
+
+  <!-- 图表悬浮提示 -->
+  <div class="chart-tip" id="chartTip" hidden></div>
+
+  <!-- 美好存档：翻看全部开心记录 -->
+  <div class="dialog-backdrop" id="happyArchiveModal" hidden>
+    <div class="archive-panel">
+      <div class="archive-title">📖 美好存档 · 全部开心</div>
+      <div class="archive-counter" id="archiveCounter"></div>
+      <div class="archive-card" id="archiveCard"></div>
+      <div class="archive-nav">
+        <button class="t-btn cancel" id="archPrev" type="button">‹ 上一条</button>
+        <button class="t-btn cancel" id="archNext" type="button">下一条 ›</button>
+      </div>
+      <button class="d-btn cancel" id="archClose" type="button">关闭</button>
+    </div>
+  </div>
+
+  <!-- 习惯打卡 · 成就徽章 -->
+  <div class="habit-badge" id="habitBadge" hidden onclick="this.hidden=true">
+    <div class="badge-inner">
+      <div class="badge-emoji" id="badgeText"></div>
+      <div class="badge-sub" id="badgeSub"></div>
+    </div>
+  </div>
+
+  <!-- 习惯 · 更多设置 -->
+  <div class="dialog-backdrop" id="habitSetBackdrop" hidden>
+    <div class="dialog">
+      <div class="dialog-title" id="hsTitle">习惯设置</div>
+      <div class="hs-actions" id="hsActions"></div>
+      <div class="dialog-btns"><button class="d-btn cancel" id="hsClose" type="button">关闭</button></div>
+    </div>
+  </div>
+
+  <!-- 习惯 · 新建 -->
+  <div class="dialog-backdrop" id="addHabitBackdrop" hidden>
+    <div class="dialog">
+      <div class="dialog-title">新建习惯</div>
+      <div class="ah-form">
+        <div class="tf-row col"><span class="tf-lab">名称</span><input class="dialog-input" id="ahName" type="text" placeholder="例如：早睡、冥想" autocomplete="off"></div>
+        <div class="tf-row col"><span class="tf-lab">图标</span><div class="icon-grid" id="ahIconGrid"></div><input class="dialog-input" id="ahIconCustom" type="text" placeholder="或输入自定义 emoji" autocomplete="off"></div>
+        <div class="tf-row col"><span class="tf-lab">主题色</span><div class="color-palette" id="ahPalette"></div></div>
+        <div class="tf-row"><span class="tf-lab">提醒</span>
+          <label class="switch"><input type="checkbox" id="ahRemind"><span class="slider"></span></label>
+          <input class="dialog-input time-input" id="ahTime" type="time" value="21:00">
+        </div>
+      </div>
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="ahCancel" type="button">取消</button>
+        <button class="d-btn ok" id="ahOk" type="button">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用导出（下载 + 复制兜底） -->
+  <div class="dialog-backdrop" id="genExpBackdrop" hidden>
+    <div class="dialog">
+      <div class="dialog-title">导出备份</div>
+      <div class="export-opts"><button class="export-opt" id="genExpMonth" type="button">下载 .txt 文件</button></div>
+      <div class="export-hint">若浏览器拦截下载，将自动弹出可复制的文字版。</div>
+      <div class="dialog-btns"><button class="d-btn cancel" id="genExpCancel" type="button">关闭</button></div>
+    </div>
+  </div>
+  <div class="dialog-backdrop" id="genExpTextBackdrop" hidden>
+    <div class="dialog">
+      <div class="dialog-title" id="genExpTextTitle">复制备份（兜底）</div>
+      <textarea class="export-text" id="genExpText" readonly></textarea>
+      <div class="dialog-btns">
+        <button class="d-btn ok" id="genExpCopy" type="button">复制到剪贴板</button>
+        <button class="d-btn cancel" id="genExpTextClose" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 语录锦囊 · 新增 / 编辑弹窗 -->
+  <div class="dialog-backdrop" id="jinDialog" hidden>
+    <div class="dialog">
+      <div class="dialog-title" id="jinDialogTitle">新增语录</div>
+      <div class="txn-form">
+        <div class="tf-row col">
+          <span class="tf-lab">语录正文 <em class="req">*</em></span>
+          <textarea class="dialog-input jin-textarea" id="jinText" rows="4" placeholder="摘抄一句想留住的话，支持多行长文本…"></textarea>
+        </div>
+        <div class="tf-row col">
+          <span class="tf-lab">作者 / 出处</span>
+          <input class="dialog-input" id="jinAuthor" type="text" placeholder="书名、人名，无出处可空">
+        </div>
+        <div class="tf-row col">
+          <span class="tf-lab">分类</span>
+          <select class="dialog-select" id="jinCat"></select>
+        </div>
+        <div class="tf-row col">
+          <span class="tf-lab">小标签</span>
+          <input class="dialog-input" id="jinTags" type="text" placeholder="逗号分隔，如：低谷看, 备考激励">
+        </div>
+        <div class="tf-row col">
+          <span class="tf-lab">卡片底色</span>
+          <div class="color-swatches" id="jinColors"></div>
+        </div>
+        <div class="tf-row col checks">
+          <label class="chk"><input type="checkbox" id="jinPool" checked> 加入「今日随机语录」抽取池</label>
+          <label class="chk"><input type="checkbox" id="jinFav"> 默认加入「我的珍藏」</label>
+        </div>
+      </div>
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="jinCancel" type="button">取消</button>
+        <button class="d-btn ok" id="jinOk" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 语录锦囊 · 更多操作 -->
+  <div class="dialog-backdrop" id="jinSheet" hidden>
+    <div class="sheet">
+      <div class="sheet-title" id="jinSheetTitle">语录操作</div>
+      <button class="sheet-btn" id="jinEdit" type="button">✏️ 编辑</button>
+      <button class="sheet-btn" id="jinTop" type="button">📌 置顶</button>
+      <button class="sheet-btn" id="jinArchive" type="button">🗄️ 归档</button>
+      <button class="sheet-btn danger" id="jinDelete" type="button">🗑️ 删除</button>
+      <button class="sheet-btn cancel" id="jinSheetCancel" type="button">取消</button>
+    </div>
+  </div>
+
+  <!-- 语录锦囊 · 成就徽章 -->
+  <div class="badge-backdrop" id="jinBadge" hidden onclick="this.hidden=true">
+    <div class="badge-pop">
+      <div class="badge-emoji">🌟</div>
+      <div class="badge-text" id="jinBadgeText"></div>
+      <div class="badge-sub" id="jinBadgeSub"></div>
+    </div>
+  </div>
+
+  <!-- 个人设置 -->
+  <div class="dialog-backdrop" id="settingsBackdrop" hidden>
+    <div class="dialog">
+      <div class="dialog-title">个人设置</div>
+      <div class="tf-row col">
+        <span class="tf-lab">昵称</span>
+        <input class="dialog-input" id="setName" type="text" placeholder="你的名字" autocomplete="off" maxlength="12">
+      </div>
+      <div class="tf-row col">
+        <span class="tf-lab">头像</span>
+        <div class="avatar-picker" id="setAvatarPicker"></div>
+      </div>
+      <div class="tf-row col data-backup">
+        <span class="tf-lab">数据备份（防丢失）</span>
+        <div class="backup-btns">
+          <button class="d-btn ghost" id="backupBtn" type="button">💾 备份数据</button>
+          <button class="d-btn ghost" id="restoreBtn" type="button">📥 恢复数据</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="backup-tip">把全部记录打包成文件存好，换手机 / 清缓存都能一键恢复</div>
+      </div>
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="setCancel" type="button">取消</button>
+        <button class="d-btn ok" id="setSave" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手机首次打开：一次性备份引导（防数据丢失） -->
+  <div class="dialog-backdrop" id="backupHintBackdrop" hidden>
+    <div class="dialog">
+      <div class="dialog-title">📌 先存一份备份吧</div>
+      <div class="dialog-msg">你的记账、习惯、计划都只存在<strong>这部手机的浏览器</strong>里，换手机、清缓存或卸载都会丢失。<br>建议现在就备份一次，以后也能随时恢复～</div>
+      <div class="dialog-btns">
+        <button class="d-btn cancel" id="backupHintLater" type="button">以后再说</button>
+        <button class="d-btn ok" id="backupHintGo" type="button">去备份</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // —— 注册 Service Worker（PWA：离线可用 + 可安装到主屏）——
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+    // —— 首次移动端访问：引导“添加到主屏幕” ——
+    (function () {
+      try {
+        var standalone = window.navigator.standalone ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        if (standalone || !isMobile) return;
+        if (localStorage.getItem('ting_pwa_hinted')) return;
+        var bar = document.createElement('div');
+        bar.className = 'pwa-hint';
+        bar.innerHTML = '<span>📲 加到主屏幕，像 App 一样打开</span><button id="pwaHintClose" type="button">知道啦</button>';
+        document.body.appendChild(bar);
+        localStorage.setItem('ting_pwa_hinted', '1');
+        document.getElementById('pwaHintClose').addEventListener('click', function () {
+          bar.style.display = 'none';
+        });
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
