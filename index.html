@@ -56,6 +56,10 @@
           <span class="nav-label">语录锦囊</span>
         </a>
       </nav>
+      <button class="nav-item nav-backup" id="navBackupBtn" type="button" title="一键备份全部数据（含每日计划）">
+        <span class="nav-ico">💾</span>
+        <span class="nav-label">一键备份</span>
+      </button>
       <button class="collapse-btn" id="collapseBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
         <span class="cb-label">收起</span>
@@ -167,10 +171,13 @@
       <section class="screen" id="screen-planner">
         <div class="plan-header">
           <div class="pt cute">每日计划</div>
-          <div class="date-nav month-nav">
-            <span class="nav-arrow" id="planPrev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>
-            <button class="date-pill" id="planDayPill" type="button">7月30日</button>
-            <span class="nav-arrow" id="planNext"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>
+          <div class="plan-head-right">
+            <div class="date-nav month-nav">
+              <span class="nav-arrow" id="planPrev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>
+              <button class="date-pill" id="planDayPill" type="button">7月30日</button>
+              <span class="nav-arrow" id="planNext"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>
+            </div>
+            <button class="add-habit-icon" id="planBackupBtn" type="button" title="备份全部数据（含每日计划）" aria-label="备份">💾</button>
           </div>
         </div>
 
@@ -280,6 +287,11 @@
           <div class="row-between" style="margin-bottom:10px">
             <div class="card-title">今日交易</div>
             <button class="add-task-btn" id="addTxnBtn" title="添加交易">＋</button>
+          </div>
+          <div class="date-nav day-nav">
+            <span class="nav-arrow" id="ledgerDayPrev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>
+            <button class="date-pill" id="ledgerDayPill" type="button">今天</button>
+            <span class="nav-arrow" id="ledgerDayNext"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>
           </div>
           <div class="txn-columns">
             <div class="txn-col" id="txnColIn">
@@ -675,6 +687,11 @@
           <input type="file" id="restoreFile" accept="application/json,.json" hidden>
         </div>
         <div class="backup-tip">把全部记录打包成文件存好，换手机 / 清缓存都能一键恢复</div>
+      </div>
+      <div class="tf-row col danger-zone">
+        <span class="tf-lab">危险操作</span>
+        <button class="d-btn danger" id="clearDataBtn" type="button">🗑 清空所有数据</button>
+        <div class="backup-tip danger-tip">清空后本机全部记录（计划 / 记账 / 习惯 / 语录）将被删除且不可恢复，请先点上方「💾 备份数据」！</div>
       </div>
       <div class="dialog-btns">
         <button class="d-btn cancel" id="setCancel" type="button">取消</button>

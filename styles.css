@@ -69,6 +69,9 @@ body {
   z-index: 30;
 }
 .sidebar.collapsed { width: 76px; }
+/* 桌面端「收起」= 完全隐藏侧边栏（退出导航栏），主内容占满；并显示浮动汉堡键重新打开 */
+.sidebar-hidden .sidebar { width: 0; min-width: 0; overflow: hidden; border-right: none; }
+.sidebar-hidden .menu-toggle { display: flex; }
 
 .brand {
   display: flex; align-items: center; gap: 12px;
@@ -110,6 +113,11 @@ body {
 }
 .nav-ico svg { width: 20px; height: 20px; stroke: currentColor; fill: none; }
 .nav-label { font-size: 15px; font-weight: 500; overflow: hidden; }
+/* 侧边栏一键备份：珊瑚色强调，区别于导航项 */
+.nav-backup { margin-top: 8px; background: var(--chip-coral); color: var(--coral); }
+.nav-backup .nav-ico { background: var(--coral); }
+.nav-backup:hover { background: var(--chip-coral); filter: brightness(.97); }
+.sidebar.collapsed .nav-backup { margin-top: 8px; }
 
 .collapse-btn {
   margin: 12px; padding: 12px;
@@ -258,9 +266,23 @@ body {
 .av-opt.on { border-color: var(--coral); background: var(--chip-coral); }
 
 /* ===== 每日计划 ===== */
-.plan-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.plan-header .pt { font-size: 20px; }
-.date-nav { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-2nd); }
+.plan-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;              /* 右侧太挤时换行兜底 */
+  margin-bottom: 16px;
+}
+.plan-header .pt {
+  font-size: 20px;
+  flex-shrink: 0;                          /* 标题禁止被挤压 */
+  white-space: nowrap;                     /* 「习惯\n打卡」稳定 2 行，不会变成一字一行 */
+}
+.plan-head-right {                         /* 每日计划：右侧工具组（日期 + 备份） */
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;                          /* 整组不被标题挤压 */
+  flex-wrap: nowrap;                       /* 内部不放就整体换行到下一行（标题独占第一行） */
+}
+}
+.date-nav { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-2nd); flex-shrink: 0; }
 .date-nav .nav-arrow { width: 22px; height: 22px; border-radius: 50%; background: var(--card-warm); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .date-nav .nav-arrow svg { width: 14px; height: 14px; stroke: var(--text-2nd); fill: none; }
 
@@ -492,7 +514,9 @@ body {
 /* 习惯页：标题右侧加号 + 紧凑卡片 */
 .ph-left { display: flex; align-items: center; gap: 10px; }
 .add-habit-icon {
-  width: 30px; height: 30px; border-radius: 50%;
+  width: 30px; height: 30px; min-width: 30px; min-height: 30px;  /* 锁死正圆 */
+  flex-shrink: 0;                                                /* 防止被压成椭圆 */
+  border-radius: 50%;
   border: 1.5px solid var(--coral); color: var(--coral);
   background: transparent; font-size: 18px; line-height: 1;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -561,9 +585,14 @@ body {
 .frag-item .del-btn { margin-left: auto; width: 24px; height: 24px; font-size: 16px; flex-shrink: 0; }
 
 /* ===== 语录锦囊 ===== */
-.jin-head-right { display: flex; gap: 8px; }
+.jin-head-right {
+  display: flex; gap: 8px;
+  flex-wrap: wrap; row-gap: 8px;       /* 内部换行兜底，避免挤压按钮变形 */
+}
 .add-jin-icon {
-  width: 32px; height: 32px; border-radius: 50%;
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px;  /* 锁死正圆 */
+  flex-shrink: 0;                                                /* 防止被压成椭圆 */
+  border-radius: 50%;
   border: 1.5px solid var(--coral); color: var(--coral);
   background: transparent; font-size: 18px; line-height: 1;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -677,7 +706,10 @@ body {
 
 
 /* ===== 习惯页：加号置最右 + 更紧凑 ===== */
-.habit-head-right { display: flex; align-items: center; gap: 12px; }
+.habit-head-right {
+  display: flex; align-items: center; gap: 8px;          /* 紧凑间距，确保 seg+日期+备份+＋ 同一行 */
+  flex-wrap: wrap; row-gap: 8px;       /* 内部换行兜底，避免挤压按钮变形 */
+}
 .cal { max-width: 226px; margin: 0 auto; }
 .cal-dow { gap: 4px; margin-bottom: 4px; }
 .cal-dow span { font-size: 9px; }
@@ -689,7 +721,15 @@ body {
 .habit-streak { font-size: 12px; }
 
 /* ===== 记账本：月份切换 / 双栏交易 / 圆环占比 / 趋势图 ===== */
-.month-nav { display: flex; align-items: center; gap: 6px; }
+.month-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.day-nav {
+  display: flex; align-items: center; justify-content: center; gap: 8px; /* 显式水平 flex，三元素水平排列 */
+  margin: 2px 0 14px;
+}
+/* 今日交易按天切换：字体整体调小，视觉更轻巧 */
+.day-nav .date-pill { font-size: 12px; padding: 3px 12px; }
+.day-nav .nav-arrow { width: 18px; height: 18px; }
+.day-nav .nav-arrow svg { width: 12px; height: 12px; }
 .txn-columns { display: flex; gap: 14px; }
 .txn-col { flex: 1; min-width: 0; }
 .txn-col-head { font-size: 13px; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
@@ -727,8 +767,9 @@ body {
 
 /* ===== 记账本增强：分类管理 / 周期趋势 / 长按操作 / 悬浮提示 ===== */
 .mini-btn {
+  flex-shrink: 0;                                                  /* 防止被挤压 */
   border: 1px solid var(--border); background: var(--card-warm); color: var(--text-2nd);
-  border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px; font-family: inherit; cursor: pointer;
+  border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px; font-family: inherit; cursor: pointer; white-space: nowrap;
   transition: border-color .15s, color .15s;
 }
 .mini-btn:hover { border-color: var(--coral); color: var(--coral); }
@@ -758,8 +799,8 @@ body {
 .legend-ico { font-size: 13px; text-align: center; }
 .legend-amt { color: var(--text-main); font-size: 12px; }
 .legend-pct { color: var(--text-2nd); min-width: 40px; text-align: right; }
-.seg.small { background: var(--card-warm); padding: 3px; border-radius: 12px; gap: 3px; }
-.seg.small .seg-btn { border: none; background: transparent; color: var(--text-2nd); border-radius: 9px; padding: 5px 12px; font-size: 12px; }
+.seg.small { background: var(--card-warm); padding: 2px; border-radius: 12px; gap: 2px; }
+.seg.small .seg-btn { border: none; background: transparent; color: var(--text-2nd); border-radius: 9px; padding: 4px 10px; font-size: 12px; }
 .seg.small .seg-btn.active { background: var(--coral); color: #fff; }
 .trend-summary { margin-top: 12px; font-size: 13px; color: var(--text-2nd); text-align: center; line-height: 1.6; }
 .trend-summary b { font-weight: 700; }
@@ -788,10 +829,11 @@ body {
 
 /* ===== 日期胶囊（点开小日历） ===== */
 .date-pill {
+  flex-shrink: 0;                                                  /* 防止被挤压变形 */
   appearance: none; -webkit-appearance: none;
   border: 1px solid var(--border);
   background: var(--card-warm); border-radius: var(--radius-pill);
-  padding: 6px 16px; font-size: 14px; color: var(--text-main);
+  padding: 5px 12px; font-size: 13px; color: var(--text-main);
   font-family: inherit; cursor: pointer; white-space: nowrap;
   transition: border-color .15s, background .15s;
 }
@@ -882,6 +924,11 @@ body {
 .backup-btns { display: flex; gap: 10px; }
 .backup-btns .d-btn { flex: 1; }
 .backup-tip { font-size: 12px; color: var(--text-2nd); margin-top: 8px; line-height: 1.5; }
+/* 危险操作区 */
+.danger-zone { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+.d-btn.danger { background: #fff0f0; color: #e0484c; border: 1px solid #f3c2c4; }
+.d-btn.danger:hover { background: #fde2e2; }
+.danger-tip { color: #d9666a; }
 
 /* 添加交易弹窗 */
 .txn-form { display: flex; flex-direction: column; gap: 12px; }

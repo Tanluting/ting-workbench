@@ -4,7 +4,7 @@
   const sidebar = document.getElementById('sidebar');
   const collapseBtn = document.getElementById('collapseBtn');
   const menuToggle = document.getElementById('menuToggle');
-  const navItems = document.querySelectorAll('.nav-item');
+  const navItems = document.querySelectorAll('.nav-item[data-screen]');
   const screens = document.querySelectorAll('.screen');
 
   // 首页联动桥接：各子模块把数据/动作挂到这里，首页渲染时统一读取
@@ -56,13 +56,26 @@
     showScreen(i.dataset.screen);
   }));
 
-  // 折叠 / 展开侧边栏
+  // 折叠 / 展开侧边栏：桌面端「收起」= 完全隐藏侧边栏（退出导航栏），主内容占满；移动端 = 关闭浮层
+  const appEl = document.querySelector('.app');
+  function isMobile() { return window.matchMedia('(max-width: 640px)').matches; }
   collapseBtn.addEventListener('click', () => {
-    sidebar.classList.toggle('collapsed');
-    const collapsed = sidebar.classList.contains('collapsed');
-    collapseBtn.querySelector('.cb-label').textContent = collapsed ? '展开' : '收起';
+    if (isMobile()) {
+      sidebar.classList.remove('open');            // 移动端：关闭浮层 = 退出导航栏
+    } else {
+      appEl.classList.toggle('sidebar-hidden');     // 桌面端：隐藏侧边栏
+      const hidden = appEl.classList.contains('sidebar-hidden');
+      collapseBtn.querySelector('.cb-label').textContent = hidden ? '展开' : '收起';
+    }
   });
-  menuToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+  menuToggle.addEventListener('click', () => {
+    if (isMobile()) {
+      sidebar.classList.toggle('open');
+    } else {
+      appEl.classList.remove('sidebar-hidden');     // 桌面端：点汉堡键重新展开
+      collapseBtn.querySelector('.cb-label').textContent = '收起';
+    }
+  });
 
   // ===== 首页：联动渲染 + 拖动排序 + 折叠 + 卡片跳转 + 头像设置 =====
   HOME.openJin = () => showScreen('jinnang');
@@ -343,7 +356,28 @@
   const restoreBtn = document.getElementById('restoreBtn');
   const restoreFile = document.getElementById('restoreFile');
   if (backupBtn) backupBtn.addEventListener('click', exportAll);
+  const navBackupBtn = document.getElementById('navBackupBtn');
+  if (navBackupBtn) navBackupBtn.addEventListener('click', () => { exportAll(); if (window.matchMedia('(max-width: 640px)').matches) sidebar.classList.remove('open'); });
   if (restoreBtn) restoreBtn.addEventListener('click', () => { if (restoreFile) restoreFile.click(); });
+  // 每日计划页顶部「💾 备份」按钮：导出全部数据（含每日计划）
+  const planBackupBtn = document.getElementById('planBackupBtn');
+  if (planBackupBtn) planBackupBtn.addEventListener('click', exportAll);
+  // 个人设置：🗑 清空所有数据（先提醒备份，确认后删除本应用全部 localStorage）
+  const clearDataBtn = document.getElementById('clearDataBtn');
+  if (clearDataBtn) clearDataBtn.addEventListener('click', () => {
+    uiConfirm('确定清空全部数据吗？此操作不可恢复，建议先点上方「💾 备份数据」！', true).then(ok => {
+      if (!ok) return;
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('ting_') === 0) keys.push(k);
+      }
+      keys.forEach(k => localStorage.removeItem(k));
+      praise('已清空全部数据 🗑');
+      closeSettings();
+      location.reload();
+    });
+  });
   if (restoreFile) restoreFile.addEventListener('change', () => {
     if (restoreFile.files && restoreFile.files[0]) {
       uiConfirm('恢复会覆盖当前所有记录，确定继续？', true).then(ok => {
@@ -1399,7 +1433,8 @@
   // ===== 记账本（分类管理 / 双栏交易 / 圆环占比 / 周期趋势） =====
   const ledgerScreen = document.getElementById('screen-ledger');
   if (ledgerScreen) {
-    const lY = 2026; let lM = 6;            // 当前查看月份（0-indexed，7月）
+    const _lNow = new Date();
+    let lY = _lNow.getFullYear(); let lM = _lNow.getMonth(); let lD = _lNow.getDate();  // 当前查看 年 / 月(0-indexed) / 日
     const money = n => '¥' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
     const hexA = (hex, a) => { const h = hex.replace('#', ''); const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return `rgba(${r},${g},${b},${a})`; };
 
@@ -1520,6 +1555,9 @@
     const ledgerMonthPill = document.getElementById('ledgerMonthPill');
     const ledgerPrev = document.getElementById('ledgerPrev');
     const ledgerNext = document.getElementById('ledgerNext');
+    const ledgerDayPill = document.getElementById('ledgerDayPill');
+    const ledgerDayPrev = document.getElementById('ledgerDayPrev');
+    const ledgerDayNext = document.getElementById('ledgerDayNext');
     const txnIncome = document.getElementById('txnIncome');
     const txnExpense = document.getElementById('txnExpense');
     const txnColIn = document.getElementById('txnColIn');
@@ -1536,6 +1574,20 @@
       while (m < 0) { m += 12; y--; }
       while (m > 11) { m -= 12; y++; }
       lM = m; lY = y; updateLedgerPill(); renderLedger();
+    }
+    // —— 日级导航：今日交易可按天切换（补记过往账单） ——
+    function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+    function updateLedgerDayPill() {
+      const now = new Date();
+      const isToday = (lY === now.getFullYear() && lM === now.getMonth() && lD === now.getDate());
+      if (isToday) { ledgerDayPill.textContent = '今天'; return; }
+      const wd = ['日', '一', '二', '三', '四', '五', '六'][new Date(lY, lM, lD).getDay()];
+      ledgerDayPill.textContent = (lM + 1) + '月' + lD + '日 周' + wd;
+    }
+    function stepLedgerDay(delta) {
+      const nd = new Date(lY, lM, lD + delta);
+      lY = nd.getFullYear(); lM = nd.getMonth(); lD = nd.getDate();
+      updateLedgerPill(); updateLedgerDayPill(); renderLedger();
     }
 
     // —— 悬浮提示 ——
@@ -1565,8 +1617,8 @@
     }
     function renderTxns(txns) {
       const inc = txns.filter(t => t.t === 'in'), out = txns.filter(t => t.t === 'out');
-      txnIncome.innerHTML = inc.length ? inc.map(t => txnMini(t, txns.indexOf(t))).join('') : '<div class="txn-empty">本月暂无收入记录</div>';
-      txnExpense.innerHTML = out.length ? out.map(t => txnMini(t, txns.indexOf(t))).join('') : '<div class="txn-empty">本月暂无支出记录</div>';
+      txnIncome.innerHTML = inc.length ? inc.map(t => txnMini(t, txns.indexOf(t))).join('') : '<div class="txn-empty">当天暂无收入记录</div>';
+      txnExpense.innerHTML = out.length ? out.map(t => txnMini(t, txns.indexOf(t))).join('') : '<div class="txn-empty">当天暂无支出记录</div>';
     }
 
     // —— 备注：点击展开/收起内联编辑 ——
@@ -1801,7 +1853,8 @@
       ovIncome.textContent = money(inc);
       ovExpense.textContent = money(exp);
       ovBalance.textContent = money(inc - exp);
-      renderTxns(d.txns);
+      updateLedgerDayPill();
+      renderTxns((d.txns || []).filter(t => t.d === lD));
       renderDonut();
       renderHomeSummary();
     }
@@ -1858,7 +1911,7 @@
         editingTxn.n = n; editingTxn.c = c; editingTxn.t = txnType;
         editingTxn.a = Math.round(a * 100) / 100; editingTxn.note = txnNote.value.trim(); editingTxn.tags = tags;
       } else {
-        LEDGER[key].txns.push({ n: n, c: c, t: txnType, a: Math.round(a * 100) / 100, d: new Date().getDate(), note: txnNote.value.trim(), tags: tags });
+        LEDGER[key].txns.push({ n: n, c: c, t: txnType, a: Math.round(a * 100) / 100, d: lD, note: txnNote.value.trim(), tags: tags });
       }
       closeTxnDialog();
       saveLedger();
@@ -2051,12 +2104,20 @@
     bindTxnCol(txnColOut);
     renderTrend();
     updateLedgerPill();
+    updateLedgerDayPill();
     renderLedger();
     ledgerPrev.addEventListener('click', () => stepLedger(-1));
     ledgerNext.addEventListener('click', () => stepLedger(1));
     ledgerMonthPill.addEventListener('click', () => {
       openCalPicker('month', ledgerMonthPill, lY, lM, null, (y, m) => {
         lY = y; lM = m; updateLedgerPill(); renderLedger();
+      });
+    });
+    ledgerDayPrev.addEventListener('click', () => stepLedgerDay(-1));
+    ledgerDayNext.addEventListener('click', () => stepLedgerDay(1));
+    ledgerDayPill.addEventListener('click', () => {
+      openCalPicker('day', ledgerDayPill, lY, lM, lD, (y, m, dd) => {
+        lY = y; lM = m; lD = dd; updateLedgerPill(); updateLedgerDayPill(); renderLedger();
       });
     });
   }
